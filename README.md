@@ -1,16 +1,18 @@
 # BlackPDF 🌑
 
-A premium, local-first conversion suite designed to turn markdown into beautiful dark-mode PDFs, extract images from PDFs, and combine images back into PDFs.
+A premium, local-first conversion suite designed to turn markdown into beautiful **dark-mode or light-mode** PDFs, extract images from PDFs, and combine images back into PDFs.
 
 ![BlackPDF](https://img.shields.io/badge/Status-Active-success) ![License](https://img.shields.io/badge/License-MIT-blue)
 
-BlackPDF isn't just a utility—it's an aesthetic experience. Designed with a strict grayscale/accent color palette and "dark mode everything" philosophy, it includes a highly interactive WebGL landing page and premium UI elements.
+BlackPDF isn't just a utility—it's an aesthetic experience. Designed with a strict grayscale/accent color palette and a "dark mode everything" philosophy, it now includes a **☾ Dark / ☀ Light toggle** for PDF output, an interactive WebGL landing page, and premium UI elements.
 
 ## Features
 
-- **Markdown → PDF**: Converts markdown to styled, print-ready, pure dark-mode PDFs. Includes support for:
+- **Markdown → PDF**: Converts markdown to styled, print-ready PDFs with a **Dark / Light mode toggle**:
+  - **Dark mode**: Edge-to-edge black, white text, Monokai code highlighting
+  - **Light mode**: Clean white, serif body text, academic-grade layout with navy accents
   - Tables, checkboxes, blockquotes, and deep syntax highlighting via Pygments
-  - Live preview editor
+  - Live preview editor (preview updates to match selected theme)
   - $\LaTeX$ Math rendering via KaTeX support (renders both in preview and final PDF)
 - **PDF → Images**: Extract every page from a PDF as high-resolution PNG, JPG, or WebP files, and download them individually or as a `.zip` archive.
 - **Images → PDF**: Combine multiple images into a high-quality PDF. Features a drag-and-drop sortable interface to reorder images before conversion.

@@ -11,8 +11,38 @@ const fileInput = document.getElementById('file-input');
 const filenameIn = document.getElementById('filename-input');
 const statusText = document.getElementById('status-text');
 const charCount = document.getElementById('char-count');
+const themeToggle = document.getElementById('theme-toggle');
+const themeInput = document.getElementById('theme-input');
+const themeIcon = themeToggle ? themeToggle.querySelector('.theme-icon') : null;
+const themeLabel = themeToggle ? themeToggle.querySelector('.theme-label') : null;
 
+let currentTheme = 'black'; // 'black' | 'white'
 let debounceTimer = null;
+
+// ── Theme Toggle ────────────────────────────────────────────────────────────
+function applyTheme(theme) {
+  currentTheme = theme;
+  if (themeInput) themeInput.value = theme;
+
+  const previewBody = document.querySelector('.preview-body');
+  if (previewBody) {
+    previewBody.classList.toggle('preview-white', theme === 'white');
+  }
+
+  if (themeIcon) themeIcon.textContent = theme === 'white' ? '\u2600' : '\u263e';
+  if (themeLabel) themeLabel.textContent = theme === 'white' ? 'LIGHT' : 'DARK';
+  if (themeToggle) {
+    themeToggle.setAttribute('aria-pressed', theme === 'white' ? 'true' : 'false');
+    themeToggle.classList.toggle('btn-theme--light', theme === 'white');
+  }
+}
+
+if (themeToggle) {
+  themeToggle.addEventListener('click', () => {
+    applyTheme(currentTheme === 'black' ? 'white' : 'black');
+  });
+}
+// ────────────────────────────────────────────────────────────────────────────
 
 function renderKaTeX() {
   if (typeof renderMathInElement === 'function') {
@@ -108,6 +138,13 @@ downloadBtn.addEventListener('click', () => {
   fnField.name = 'filename';
   fnField.value = filenameIn ? filenameIn.value : '';
   form.appendChild(fnField);
+
+  // Pass current theme
+  const themeField = document.createElement('input');
+  themeField.type = 'hidden';
+  themeField.name = 'theme';
+  themeField.value = currentTheme;
+  form.appendChild(themeField);
 
   document.body.appendChild(form);
   form.submit();

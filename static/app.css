@@ -843,3 +843,171 @@ body {
       padding: 1.5rem;
    }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   THEME TOGGLE — Dark / Light PDF mode
+   ═══════════════════════════════════════════════════════════════ */
+
+/* Base toggle button — inherits .btn structure */
+.btn-theme {
+   display: inline-flex;
+   align-items: center;
+   gap: 0.35rem;
+   padding: 0.4rem 0.75rem;
+   font-family: var(--font-mono);
+   font-size: 0.65rem;
+   font-weight: 600;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   border: 1px solid var(--ink-4);
+   border-radius: 20px;
+   /* pill */
+   background: var(--bg-elevated);
+   color: var(--ink-2);
+   cursor: pointer;
+   transition: background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.25s;
+   user-select: none;
+}
+
+.btn-theme:hover {
+   border-color: var(--ink-3);
+   color: var(--ink);
+   background: var(--bg-surface);
+}
+
+/* Active / Light state */
+.btn-theme.btn-theme--light {
+   background: #f5f5f5;
+   color: #222222;
+   border-color: #cccccc;
+   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.btn-theme.btn-theme--light:hover {
+   background: #ebebeb;
+   border-color: #aaaaaa;
+}
+
+.theme-icon {
+   font-size: 0.9em;
+   line-height: 1;
+   transition: transform 0.3s;
+}
+
+.btn-theme.btn-theme--light .theme-icon {
+   transform: rotate(20deg);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PREVIEW WHITE — Live preview hint for Light PDF mode
+   Mirrors the academic styling from pdf-white.css
+   ═══════════════════════════════════════════════════════════════ */
+.preview-body.preview-white {
+   background: #ffffff;
+   color: #1a1a1a;
+   font-family: 'Georgia', 'Times New Roman', serif;
+   transition: background 0.3s, color 0.3s;
+}
+
+.preview-body.preview-white h1 {
+   color: #0d0d0d;
+   font-family: var(--font-sans);
+   border-bottom-color: #111111;
+   border-bottom-width: 2.5px;
+}
+
+.preview-body.preview-white h2 {
+   color: #1a3a6b;
+   font-family: var(--font-sans);
+   border-bottom-color: #c0c0c0;
+}
+
+.preview-body.preview-white h3 {
+   color: #2a2a2a;
+   font-family: var(--font-sans);
+}
+
+.preview-body.preview-white h4 {
+   color: #3a3a3a;
+   font-family: var(--font-sans);
+   font-style: italic;
+}
+
+.preview-body.preview-white p {
+   color: #1a1a1a;
+   text-align: justify;
+}
+
+.preview-body.preview-white li {
+   color: #1a1a1a;
+}
+
+.preview-body.preview-white strong {
+   color: #000000;
+}
+
+.preview-body.preview-white blockquote {
+   background: #f6f8fb;
+   border-left-color: #1a3a6b;
+   color: #333333;
+}
+
+.preview-body.preview-white code {
+   background: #f4f4f4;
+   color: #c7254e;
+   border-color: #e0e0e0;
+}
+
+.preview-body.preview-white pre,
+.preview-body.preview-white .codehilite {
+   background: #f5f5f5;
+   border-color: #d8d8d8;
+}
+
+.preview-body.preview-white pre code,
+.preview-body.preview-white .codehilite code {
+   color: #1a1a1a;
+}
+
+.preview-body.preview-white a {
+   color: #1a3a6b;
+}
+
+.preview-body.preview-white thead {
+   background: #1a3a6b;
+}
+
+.preview-body.preview-white th {
+   color: #ffffff;
+   border-color: #1a3a6b;
+}
+
+.preview-body.preview-white td {
+   color: #222222;
+   border-color: #d8d8d8;
+}
+
+.preview-body.preview-white tbody tr:hover {
+   background: #f9f9f9;
+}
+
+.preview-body.preview-white hr {
+   background: #cccccc;
+}
+
+.preview-body.preview-white img {
+   border-color: #d8d8d8;
+}
+
+.preview-body.preview-white ol li::marker {
+   color: #1a3a6b;
+   font-weight: 700;
+}
+
+.preview-body.preview-white .empty-icon {
+   color: #cccccc;
+}
+
+.preview-body.preview-white .empty-state p {
+   color: #999999;
+}

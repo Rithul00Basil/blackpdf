@@ -5,6 +5,7 @@
              <meta charset="utf-8">
              <meta name="viewport" content="width=device-width, initial-scale=1">
              <title>BlackPDF — Markdown → PDF</title>
+             <meta name="description" content="Convert Markdown to a beautifully styled dark or light PDF.">
              <link rel="preconnect" href="https://fonts.googleapis.com">
              <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
              <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
@@ -45,6 +46,10 @@
                                        <div class="panel-header">
                                                     <h2 class="panel-title">Preview</h2>
                                                     <div class="panel-actions">
+                                                                 <button class="btn btn-theme" id="theme-toggle" title="Switch PDF theme" aria-pressed="false">
+                                                                              <span class="theme-icon">☾</span> <span class="theme-label">DARK</span>
+                                                                 </button>
+                                                                 <input type="hidden" id="theme-input" value="black">
                                                                  <input type="text" id="filename-input"
                                                                               class="filename-input"
                                                                               placeholder="blackpdf-export.pdf"

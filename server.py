@@ -58,7 +58,7 @@ MD_EXTENSIONS = [
     "sane_lists",
 ]
 
-MD_EXTENSION_CONFIGS = {
+MD_EXTENSION_CONFIGS_BLACK = {
     "codehilite": {
         "noclasses": True,
         "pygments_style": "monokai",
@@ -67,6 +67,19 @@ MD_EXTENSION_CONFIGS = {
     },
     "toc": {"permalink": False},
 }
+
+MD_EXTENSION_CONFIGS_WHITE = {
+    "codehilite": {
+        "noclasses": True,
+        "pygments_style": "friendly",
+        "linenums": False,
+        "guess_lang": True,
+    },
+    "toc": {"permalink": False},
+}
+
+# Default (backward-compat)
+MD_EXTENSION_CONFIGS = MD_EXTENSION_CONFIGS_BLACK
 
 # Protect LaTeX math delimiters from Markdown processing
 _MATH_PLACEHOLDERS = {}
@@ -95,11 +108,12 @@ def _restore_math(html: str) -> str:
     return html
 
 
-def md_to_html(text: str) -> str:
+def md_to_html(text: str, theme: str = "black") -> str:
+    ext_configs = MD_EXTENSION_CONFIGS_WHITE if theme == "white" else MD_EXTENSION_CONFIGS_BLACK
     text = _protect_math(text)
     md = markdown.Markdown(
         extensions=MD_EXTENSIONS,
-        extension_configs=MD_EXTENSION_CONFIGS,
+        extension_configs=ext_configs,
         output_format="html5",
     )
     html = md.convert(text)
@@ -107,7 +121,10 @@ def md_to_html(text: str) -> str:
 
 
 # ── PDF rendering ────────────────────────────────────────────────────
-PDF_CSS = (Path(__file__).parent / "static" / "pdf.css").read_text(encoding="utf-8")
+PDF_CSS_BLACK = (Path(__file__).parent / "static" / "pdf.css").read_text(encoding="utf-8")
+PDF_CSS_WHITE = (Path(__file__).parent / "static" / "pdf-white.css").read_text(encoding="utf-8")
+# Keep legacy alias for any future import references
+PDF_CSS = PDF_CSS_BLACK
 
 KATEX_CDN = (
     '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">'
@@ -192,14 +209,20 @@ def download():
     if request.content_type and 'application/json' in request.content_type:
         md_text = request.json.get("markdown", "")
         custom_name = request.json.get("filename", "")
+        theme = request.json.get("theme", "black").lower()
     else:
         md_text = request.form.get("markdown", "")
         custom_name = request.form.get("filename", "")
+        theme = request.form.get("theme", "black").lower()
+
+    if theme not in ("black", "white"):
+        theme = "black"
 
     filename = _sanitize_filename(custom_name, "blackpdf-export.pdf", ".pdf")
 
-    body = md_to_html(md_text)
-    full_html = PDF_HTML.format(css=PDF_CSS, body=body, katex=KATEX_CDN)
+    pdf_css = PDF_CSS_WHITE if theme == "white" else PDF_CSS_BLACK
+    body = md_to_html(md_text, theme=theme)
+    full_html = PDF_HTML.format(css=pdf_css, body=body, katex=KATEX_CDN)
     pdf_bytes = asyncio.run(_render_pdf(full_html))
 
     token = str(uuid.uuid4())
@@ -372,6 +395,10 @@ if __name__ == "__main__":
     print("  └──────────────────────────────────────┘")
     print()
 
-    # Open browser after a short delay so Flask is ready
-    Timer(1.2, open_browser).start()
+    # Only open browser in the Werkzeug reloader child (not the parent watcher process)
+    # This prevents two tabs from opening in debug mode
+    import os
+    if os.environ.get("WERKZEUG_RUN_MAIN") == "true":
+        Timer(1.2, open_browser).start()
+
     app.run(debug=True, port=5000)
