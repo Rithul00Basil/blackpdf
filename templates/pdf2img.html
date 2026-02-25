@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+             <meta charset="utf-8">
+             <meta name="viewport" content="width=device-width, initial-scale=1">
+             <title>BlackPDF — PDF → Images</title>
+             <link rel="preconnect" href="https://fonts.googleapis.com">
+             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+             <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+                          rel="stylesheet">
+             <link rel="stylesheet" href="/static/app.css">
+</head>
+
+<body>
+             <header class="app-header">
+                          <a href="/" class="back-link">← HOME</a>
+                          <h1 class="logo-text">BLACK<span class="accent">PDF</span></h1>
+                          <span class="tool-label">PDF → IMAGES</span>
+             </header>
+
+             <main class="tool-page">
+                          <div class="tool-content">
+                                       <!-- Upload Area -->
+                                       <div class="drop-zone" id="drop-zone">
+                                                    <div class="drop-inner">
+                                                                 <div class="drop-icon">PDF</div>
+                                                                 <p class="drop-text">Drag & drop a PDF here, or click
+                                                                              to browse</p>
+                                                                 <input type="file" id="pdf-input" accept=".pdf" hidden>
+                                                    </div>
+                                       </div>
+
+                                       <!-- Options Bar -->
+                                       <div class="options-bar">
+                                                    <div class="option-group">
+                                                                 <label class="option-label">FORMAT</label>
+                                                                 <select id="format-select" class="option-select">
+                                                                              <option value="png">PNG</option>
+                                                                              <option value="jpg">JPG</option>
+                                                                              <option value="webp">WebP</option>
+                                                                 </select>
+                                                    </div>
+                                                    <div class="option-group">
+                                                                 <label class="option-label">DPI</label>
+                                                                 <select id="dpi-select" class="option-select">
+                                                                              <option value="150">150 DPI</option>
+                                                                              <option value="300" selected>300 DPI
+                                                                              </option>
+                                                                              <option value="600">600 DPI</option>
+                                                                 </select>
+                                                    </div>
+                                                    <div class="option-group option-group-wide">
+                                                                 <label class="option-label">FILENAME</label>
+                                                                 <input type="text" id="filename-input"
+                                                                              class="filename-input"
+                                                                              placeholder="blackpdf-pages.zip"
+                                                                              spellcheck="false">
+                                                    </div>
+                                                    <button class="btn btn-primary btn-lg" id="convert-btn"
+                                                                 disabled>CONVERT & DOWNLOAD</button>
+                                       </div>
+
+                                       <!-- Progress -->
+                                       <div class="progress-wrap" id="progress-wrap" hidden>
+                                                    <div class="progress-bar">
+                                                                 <div class="progress-fill" id="progress-fill"></div>
+                                                    </div>
+                                                    <span class="progress-text" id="progress-text">Processing...</span>
+                                       </div>
+
+                                       <!-- File info -->
+                                       <div class="file-info" id="file-info" hidden>
+                                                    <span class="file-name" id="file-name"></span>
+                                                    <button class="btn btn-small" id="clear-btn">CLEAR</button>
+                                       </div>
+                          </div>
+             </main>
+
+             <footer class="status-bar">
+                          <span id="status-text">SYS.READY</span>
+                          <span>&nbsp;</span>
+             </footer>
+
+             <script src="/static/pdf2img.js"></script>
+</body>
+
+</html>
