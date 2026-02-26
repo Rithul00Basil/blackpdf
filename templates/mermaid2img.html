@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+             <meta charset="utf-8">
+             <meta name="viewport" content="width=device-width, initial-scale=1">
+             <title>BlackPDF - Mermaid -> Image</title>
+             <meta name="description" content="Render Mermaid diagrams and export them as PNG or SVG.">
+             <link rel="preconnect" href="https://fonts.googleapis.com">
+             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+             <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+                          rel="stylesheet">
+             <link rel="stylesheet" href="/static/app.css">
+</head>
+
+<body>
+             <header class="app-header">
+                          <a href="/" class="back-link">← HOME</a>
+                          <h1 class="logo-text">BLACK<span class="accent">PDF</span></h1>
+                          <span class="tool-label">MERMAID -> IMAGE</span>
+             </header>
+
+             <main class="app-main">
+                          <section class="panel editor-panel">
+                                       <div class="panel-header">
+                                                    <h2 class="panel-title">Mermaid Source</h2>
+                                       </div>
+                                       <textarea id="mermaid-input" spellcheck="false"
+                                                    placeholder="flowchart TD&#10;A[Start] --> B{Ready?}&#10;B -->|Yes| C[Ship]&#10;B -->|No| D[Revise]"></textarea>
+                          </section>
+
+                          <section class="panel preview-panel">
+                                       <div class="panel-header">
+                                                    <h2 class="panel-title">Preview</h2>
+                                                    <div class="panel-actions">
+                                                                 <select id="theme-select" class="option-select" title="Diagram theme">
+                                                                              <option value="dark" selected>Dark</option>
+                                                                              <option value="light">Light</option>
+                                                                 </select>
+                                                                 <select id="format-select" class="option-select" title="Export format">
+                                                                              <option value="png" selected>PNG</option>
+                                                                              <option value="svg">SVG</option>
+                                                                 </select>
+                                                                 <input type="text" id="filename-input"
+                                                                              class="filename-input"
+                                                                              placeholder="mermaid-diagram.png"
+                                                                              spellcheck="false">
+                                                                 <button class="btn btn-primary" id="download-btn"
+                                                                              disabled>EXPORT IMAGE</button>
+                                                    </div>
+                                       </div>
+                                       <div id="mermaid-preview" class="preview-body mermaid-preview">
+                                                    <div class="empty-state">
+                                                                 <div class="empty-icon">MERMAID</div>
+                                                                 <p>PASTE DIAGRAM SOURCE TO PREVIEW</p>
+                                                    </div>
+                                       </div>
+                          </section>
+             </main>
+
+             <footer class="status-bar">
+                          <span id="status-text">SYS.READY</span>
+                          <span id="char-count">0 CHARS</span>
+             </footer>
+
+             <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+             <script defer src="/static/mermaid2img.js"></script>
+</body>
+
+</html>

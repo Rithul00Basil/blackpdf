@@ -140,6 +140,103 @@ blockquote p:last-child {
    margin-bottom: 0;
 }
 
+/* --- GitHub Admonitions --- */
+.admonition {
+   margin: 1.3em 0;
+   padding: 0.8em 1em;
+   border-left: 0.25em solid #0969da;
+   border-radius: 6px;
+   background: #ddf4ff;
+   page-break-inside: avoid;
+}
+
+.admonition-title {
+   margin: 0 0 0.45em;
+   font-size: 0.96em;
+   font-weight: 700;
+   color: #0969da;
+   display: flex;
+   align-items: center;
+   gap: 0.45em;
+}
+
+.admonition-title::before {
+   content: "ℹ";
+   font-size: 1em;
+   line-height: 1;
+}
+
+.admonition p {
+   margin: 0.5em 0;
+   color: #24292f;
+   font-style: normal;
+}
+
+.admonition > :last-child {
+   margin-bottom: 0;
+}
+
+.admonition-note {
+   border-left-color: #0969da;
+   background: #ddf4ff;
+}
+
+.admonition-note .admonition-title {
+   color: #0969da;
+}
+
+.admonition-important {
+   border-left-color: #8250df;
+   background: #fbefff;
+}
+
+.admonition-important .admonition-title {
+   color: #8250df;
+}
+
+.admonition-important .admonition-title::before {
+   content: "❗";
+}
+
+.admonition-tip {
+   border-left-color: #1a7f37;
+   background: #dafbe1;
+}
+
+.admonition-tip .admonition-title {
+   color: #1a7f37;
+}
+
+.admonition-tip .admonition-title::before {
+   content: "💡";
+}
+
+.admonition-warning {
+   border-left-color: #9a6700;
+   background: #fff8c5;
+}
+
+.admonition-warning .admonition-title {
+   color: #9a6700;
+}
+
+.admonition-warning .admonition-title::before {
+   content: "⚠";
+}
+
+.admonition-caution {
+   border-left-color: #cf222e;
+   background: #ffebe9;
+}
+
+.admonition-caution .admonition-title {
+   color: #cf222e;
+}
+
+.admonition-caution .admonition-title::before {
+   content: "⛔";
+}
+
 /* --- Lists --- */
 ul,
 ol {
@@ -215,6 +312,30 @@ pre code,
    padding: 0;
    border: none;
    background: none;
+}
+
+pre.mermaid-source {
+   background-color: #f6f8fa;
+}
+
+pre.mermaid-source code {
+   color: #24292f;
+}
+
+.mermaid {
+   margin: 1.2em 0;
+   padding: 0.9em;
+   border: 1px solid #d8dee4;
+   border-radius: 6px;
+   background-color: #ffffff;
+   text-align: center;
+   overflow-x: auto;
+   page-break-inside: avoid;
+}
+
+.mermaid svg {
+   max-width: 100%;
+   height: auto;
 }
 
 /* --- Tables --- */

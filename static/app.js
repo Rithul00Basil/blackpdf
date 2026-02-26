@@ -18,6 +18,7 @@ const themeLabel = themeToggle ? themeToggle.querySelector('.theme-label') : nul
 
 let currentTheme = 'black'; // 'black' | 'white'
 let debounceTimer = null;
+let currentMermaidTheme = null;
 
 // ── Theme Toggle ────────────────────────────────────────────────────────────
 function applyTheme(theme) {
@@ -40,6 +41,9 @@ function applyTheme(theme) {
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     applyTheme(currentTheme === 'black' ? 'white' : 'black');
+    if (mdInput.value.trim().length > 0) {
+      updatePreview();
+    }
   });
 }
 // ────────────────────────────────────────────────────────────────────────────
@@ -58,7 +62,119 @@ function renderKaTeX() {
   }
 }
 
-function updatePreview() {
+async function downloadMermaidFromPreview(source, index) {
+  const baseName = `mermaid-diagram-${index}`;
+  const nameInput = window.prompt('Diagram file name (without extension):', baseName);
+  if (nameInput === null) return;
+
+  const cleanBase = (nameInput.trim() || baseName).replace(/\.(png|svg)$/i, '');
+  const finalName = `${cleanBase}.png`;
+
+  statusText.textContent = 'Rendering Mermaid image (8K)...';
+
+  const form = new FormData();
+  form.append('diagram', source);
+  form.append('format', 'png');
+  form.append('theme', currentTheme === 'white' ? 'light' : 'dark');
+  form.append('filename', finalName);
+  form.append('quality', '8k');
+
+  try {
+    const res = await fetch('/api/mermaid2img', {
+      method: 'POST',
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Diagram export failed');
+    }
+
+    window.location.href = `/api/download/${data.token}`;
+    statusText.textContent = 'Diagram download started';
+  } catch (err) {
+    statusText.textContent = err?.message || 'Diagram export failed';
+  }
+}
+
+async function renderMermaid() {
+  if (typeof mermaid === 'undefined') return;
+
+  const mermaidKeyword = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|xychart(?:-beta)?|requirementDiagram|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)\b/i;
+  const mermaidHeaderLine = /^\s*mermaid(?:\s+[^\n]*)?\s*\n/i;
+  const normalizeMermaidSource = source =>
+    (source || '').replace(/\r\n/g, '\n').replace(mermaidHeaderLine, '').trim();
+  const sourceBlocks = [];
+  const seenNodes = new Set();
+
+  Array.from(preview.querySelectorAll('pre code.language-mermaid')).forEach(code => {
+    const pre = code.closest('pre');
+    const node = pre || code;
+    if (seenNodes.has(node)) return;
+    seenNodes.add(node);
+    const source = normalizeMermaidSource(code.textContent || '');
+    if (!source) return;
+    sourceBlocks.push({ source, node });
+  });
+
+  Array.from(preview.querySelectorAll('.codehilite')).forEach(wrapper => {
+    const code = wrapper.querySelector('pre code');
+    if (!code) return;
+    const source = normalizeMermaidSource(code.textContent || '');
+    if (!mermaidKeyword.test(source.trimStart())) return;
+    if (seenNodes.has(wrapper)) return;
+    seenNodes.add(wrapper);
+    sourceBlocks.push({ source, node: wrapper });
+  });
+
+  if (!sourceBlocks.length) return;
+
+  const desiredTheme = currentTheme === 'white' ? 'default' : 'dark';
+  if (currentMermaidTheme !== desiredTheme) {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: desiredTheme,
+    });
+    currentMermaidTheme = desiredTheme;
+  }
+
+  const nodes = sourceBlocks.map((item, index) => {
+    const source = item.source || '';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'mermaid-preview-card';
+
+    const actions = document.createElement('div');
+    actions.className = 'mermaid-preview-actions';
+
+    const actionBtn = document.createElement('button');
+    actionBtn.type = 'button';
+    actionBtn.className = 'mermaid-download-btn';
+    actionBtn.textContent = 'Download Image';
+    actionBtn.addEventListener('click', () => {
+      downloadMermaidFromPreview(source, index + 1);
+    });
+    actions.appendChild(actionBtn);
+
+    const host = document.createElement('div');
+    host.className = 'mermaid';
+    host.setAttribute('data-mermaid-block', String(index));
+    host.textContent = source;
+
+    wrapper.appendChild(actions);
+    wrapper.appendChild(host);
+
+    item.node.replaceWith(wrapper);
+    return host;
+  });
+
+  try {
+    await mermaid.run({ nodes });
+  } catch {
+    await mermaid.run({ querySelector: '.mermaid' });
+  }
+}
+
+async function updatePreview() {
   const text = mdInput.value;
   charCount.textContent = `${text.length.toLocaleString()} chars`;
   downloadBtn.disabled = text.trim().length === 0;
@@ -72,18 +188,20 @@ function updatePreview() {
     return;
   }
 
-  fetch('/preview', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ markdown: text }),
-  })
-    .then(r => r.json())
-    .then(d => {
-      preview.innerHTML = d.html;
-      renderKaTeX();
-      statusText.textContent = 'Ready';
-    })
-    .catch(() => { statusText.textContent = 'Render error'; });
+  try {
+    const r = await fetch('/preview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ markdown: text, theme: currentTheme }),
+    });
+    const d = await r.json();
+    preview.innerHTML = d.html;
+    renderKaTeX();
+    await renderMermaid();
+    statusText.textContent = 'Ready';
+  } catch {
+    statusText.textContent = 'Render error';
+  }
 }
 
 mdInput.addEventListener('input', () => {

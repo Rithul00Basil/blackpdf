@@ -125,6 +125,103 @@ blockquote p:last-child {
    margin-bottom: 0;
 }
 
+/* --- GitHub Admonitions --- */
+.admonition {
+   margin: 1.4em 0;
+   padding: 0.85em 1em;
+   border-left: 0.25em solid #4493f8;
+   border-radius: 6px;
+   background: rgba(56, 139, 253, 0.12);
+   page-break-inside: avoid;
+}
+
+.admonition-title {
+   margin: 0 0 0.45em;
+   font-size: 0.96em;
+   font-weight: 700;
+   color: #4493f8;
+   display: flex;
+   align-items: center;
+   gap: 0.45em;
+}
+
+.admonition-title::before {
+   content: "ℹ";
+   font-size: 1em;
+   line-height: 1;
+}
+
+.admonition p {
+   margin: 0.5em 0;
+   color: #d8dee4;
+   font-style: normal;
+}
+
+.admonition > :last-child {
+   margin-bottom: 0;
+}
+
+.admonition-note {
+   border-left-color: #4493f8;
+   background: rgba(56, 139, 253, 0.12);
+}
+
+.admonition-note .admonition-title {
+   color: #4493f8;
+}
+
+.admonition-important {
+   border-left-color: #ab7df8;
+   background: rgba(163, 113, 247, 0.14);
+}
+
+.admonition-important .admonition-title {
+   color: #ab7df8;
+}
+
+.admonition-important .admonition-title::before {
+   content: "❗";
+}
+
+.admonition-tip {
+   border-left-color: #3fb950;
+   background: rgba(63, 185, 80, 0.14);
+}
+
+.admonition-tip .admonition-title {
+   color: #3fb950;
+}
+
+.admonition-tip .admonition-title::before {
+   content: "💡";
+}
+
+.admonition-warning {
+   border-left-color: #d29922;
+   background: rgba(187, 128, 9, 0.16);
+}
+
+.admonition-warning .admonition-title {
+   color: #d29922;
+}
+
+.admonition-warning .admonition-title::before {
+   content: "⚠";
+}
+
+.admonition-caution {
+   border-left-color: #f85149;
+   background: rgba(248, 81, 73, 0.16);
+}
+
+.admonition-caution .admonition-title {
+   color: #f85149;
+}
+
+.admonition-caution .admonition-title::before {
+   content: "⛔";
+}
+
 /* --- Lists --- */
 ul,
 ol {
@@ -199,6 +296,30 @@ pre code,
    margin: 0;
    padding: 0;
    border: none;
+}
+
+pre.mermaid-source {
+   background-color: #0d1117;
+}
+
+pre.mermaid-source code {
+   color: #c9d1d9;
+}
+
+.mermaid {
+   margin: 1.5em 0;
+   padding: 1em;
+   border: 1px solid #30363d;
+   border-radius: 8px;
+   background-color: #0d1117;
+   text-align: center;
+   overflow-x: auto;
+   page-break-inside: avoid;
+}
+
+.mermaid svg {
+   max-width: 100%;
+   height: auto;
 }
 
 /* Pygments Monokai overrides for dark-mode PDF */
