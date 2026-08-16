@@ -1,9 +1,7 @@
-/* ============================================================
-   BlackPDF — Sub-page Stylesheet
-   Big, premium, functional. Distinct from the landing page.
-   ============================================================ */
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+/**
+ * Copyright (c) 2026 Rithul Basil and Inkpress Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
 :root {
    --bg: #050505;
@@ -12,9 +10,9 @@
    --bg-input: #0a0a0a;
 
    --ink: #f5f5f5;
-   --ink-2: #aaaaaa;
-   --ink-3: #555555;
-   --ink-4: #2a2a2a;
+   --ink-2: #cccccc;
+   --ink-3: #888888;
+   --ink-4: #333333;
 
    --accent: #ff3300;
    --accent-glow: rgba(255, 51, 0, 0.15);
@@ -74,6 +72,13 @@ body {
 * {
    scrollbar-width: thin;
    scrollbar-color: var(--ink-4) transparent;
+}
+
+body > svg.error-icon,
+body > .error-icon,
+[id*="mermaid-error"],
+svg[aria-roledescription="error"] {
+   display: none !important;
 }
 
 /* ═══════════════════════════════════════════════════════════════

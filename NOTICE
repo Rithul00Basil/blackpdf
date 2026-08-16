@@ -1,0 +1,64 @@
+Inkpress
+Copyright (c) 2026 Rithul Basil and Inkpress Contributors
+
+This product includes software developed by Rithul Basil and the Inkpress
+open source community (https://github.com/rithulbm/inkpress).
+
+------------------------------------------------------------------------
+Third-Party Software & Dependency Attributions
+------------------------------------------------------------------------
+
+1. Playwright for Python
+   Copyright (c) Microsoft Corporation
+   Licensed under the Apache License, Version 2.0
+   https://github.com/microsoft/playwright-python
+
+2. Flask
+   Copyright 2010 Pallets
+   Licensed under the 3-Clause BSD License
+   https://palletsprojects.com/p/flask/
+
+3. Python-Markdown
+   Copyright 2007, 2008 The Python Markdown Project
+   Licensed under the 3-Clause BSD License
+   https://github.com/Python-Markdown/markdown
+
+4. Pygments
+   Copyright 2006-2024 by the Pygments team
+   Licensed under the 2-Clause BSD License
+   https://pygments.org/
+
+5. Pillow (PIL Fork)
+   Copyright (c) 1997-2011 by Secret Labs AB
+   Copyright (c) 1995-2011 by Fredrik Lundh
+   Copyright (c) 2010-present by Jeffrey A. Clark and contributors
+   Licensed under the HPND License
+   https://python-pillow.org/
+
+6. PyMuPDF (fitz)
+   Copyright (c) 2015-2024 Artifex Software, Inc.
+   Dual-licensed under the GNU Affero General Public License v3.0 (AGPL-3.0)
+   and Commercial Licensing
+   https://github.com/pymupdf/PyMuPDF
+
+7. KaTeX
+   Copyright (c) 2013-2024 Khan Academy and other contributors
+   Licensed under the MIT License
+   https://katex.org/
+
+8. Mermaid
+   Copyright (c) 2014-present Knut Sveidqvist and contributors
+   Licensed under the MIT License
+   https://mermaid.js.org/
+
+9. Three.js
+   Copyright (c) 2010-2024 Three.js Authors / Ricardo Cabello
+   Licensed under the MIT License
+   https://threejs.org/
+
+10. Typography & Web Fonts:
+    - Inter: Copyright (c) 2016-2024 Rasmus Andersson (SIL OFL 1.1)
+    - Space Grotesk: Copyright (c) 2020 Florian Karsten (SIL OFL 1.1)
+    - JetBrains Mono: Copyright (c) 2020 JetBrains s.r.o. (SIL OFL 1.1 / Apache 2.0)
+    - Crimson Pro: Copyright (c) 2018 Jacques Le Bailly (SIL OFL 1.1)
+    - Source Serif 4 / Sans 3 / Code Pro: Copyright (c) 2010, 2012, 2014 Adobe Systems Inc. (SIL OFL 1.1)

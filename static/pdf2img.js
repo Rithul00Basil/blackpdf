@@ -1,5 +1,5 @@
 /**
- * BlackPDF — PDF → Images Tool
+ * Inkpress — PDF → Images Tool
  * POST → get token JSON → navigate to GET /api/download/<token>
  */
 

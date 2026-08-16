@@ -1,13 +1,20 @@
+# ==============================================================================
+# BlackPDF .gitignore
+# ==============================================================================
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-
-# C extensions
 *.so
 
-# Distribution / packaging
-.Python
+# Python virtual environments & packaging
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
 build/
 develop-eggs/
 dist/
@@ -25,41 +32,88 @@ share/python-wheels/
 .installed.cfg
 *.egg
 MANIFEST
+pip-log.txt
+pip-delete-this-directory.txt
 
-# Virtual environments
-venv/
-env/
-ENV/
-env.bak/
-venv.bak/
+# Testing & Type Checking caches
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.nox/
+.tox/
 
-# Environment variables
+# Playwright & Browser caches
+.playwright/
+playwright-report/
+test-results/
+
+# Environment variables & secrets
 .env
+.env.*
 .flaskenv
+*.pem
+*.key
 
-# PyBuilder
-.pybuilder/
-target/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# VS Code / IDEs
+# IDEs & Editor Configuration
 .vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
 .idea/
 *.swp
 *.swo
+*~
+.project
+.pydevproject
+.settings/
 
-# OS files
+# Operating System Files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.tmp
+*.bak
 
-# Project specific
+# Pandoc / LaTeX Intermediate Build Artifacts
+*.aux
+*.log
+*.out
+*.toc
+*.nav
+*.snm
+*.vrb
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*-blackpdf-hindi-header.tex
+
+# Application Output, Staging, & Generated Assets
+uploads/
+download/
+downloads/
+output/
+outputs/
+temp/
 tmp/
-*.pdf              # Don't commit generated PDFs
-!sample_output.pdf # Except sample file if you want it tracked
-*.zip              # Don't commit generated ZIPs
+*.zip
+*.pdf
+!examples/hindi-smoke.pdf
 
-# User local dev files
+# Local Test Dumps & Scratch Folders
+imagestopdflocal/
+scans/
+generated-pdf/
+batch_convert.py
 server.bat
 source.md

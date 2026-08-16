@@ -1,0 +1,61 @@
+{
+  "name": "inkpress",
+  "version": "2.0.0",
+  "description": "Aesthetic Dark-Mode Markdown to PDF Converter, PDF Image Extractor, and Image-to-PDF Suite",
+  "main": "bin/inkpress.js",
+  "bin": {
+    "inkpress": "./bin/inkpress.js",
+    "inkpress-server": "./bin/inkpress-server.js",
+    "mdpdf": "./bin/inkpress.js",
+    "imgpdf": "./bin/images-to-pdf.js"
+  },
+  "scripts": {
+    "start": "node bin/inkpress-server.js",
+    "test": "pytest",
+    "lint": "ruff check .",
+    "prepublishOnly": "node bin/prepublish.js"
+  },
+  "keywords": [
+    "inkpress",
+    "markdown",
+    "pdf",
+    "dark-mode",
+    "markdown-to-pdf",
+    "cli",
+    "playwright",
+    "converter",
+    "mermaid",
+    "katex",
+    "pdf-tools"
+  ],
+  "author": "Rithul Basil and Inkpress Contributors",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/rithulbm/inkpress#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rithulbm/inkpress.git"
+  },
+  "bugs": {
+    "url": "https://github.com/rithulbm/inkpress/issues"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "static/",
+    "templates/",
+    "inkpress.py",
+    "server.py",
+    "images_to_pdf.py",
+    "requirements.txt",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

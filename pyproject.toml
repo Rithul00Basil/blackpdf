@@ -1,0 +1,129 @@
+[build-system]
+requires = ["hatchling>=1.21.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "inkpress"
+version = "2.0.0"
+description = "Aesthetic Dark/Light Markdown to PDF converter, PDF image extractor, and image-to-PDF suite."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.9"
+authors = [
+    { name = "Rithul Basil and Inkpress Contributors" }
+]
+keywords = [
+    "pdf", "markdown", "dark-mode", "converter",
+    "playwright", "pymupdf", "katex", "mermaid", "latex"
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: Web Environment",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Documentation",
+    "Topic :: Printing",
+    "Topic :: Text Processing :: Markup :: Markdown",
+    "Topic :: Utilities"
+]
+
+dependencies = [
+    "playwright>=1.40.0",
+    "markdown>=3.5.0",
+    "Pygments>=2.17.0",
+    "Pillow>=10.0.0",
+    "pymupdf>=1.23.0",
+    "flask>=3.0.0",
+    "waitress>=3.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.3.0",
+    "mypy>=1.9.0",
+    "build>=1.1.0",
+    "twine>=5.0.0",
+]
+full = [
+    "inkpress[dev]",
+]
+
+[project.scripts]
+inkpress = "inkpress.cli:main"
+inkpress-server = "inkpress.server:main"
+images-to-pdf = "inkpress.images_to_pdf:main"
+mdpdf = "inkpress.cli:main"
+imgpdf = "inkpress.images_to_pdf:main"
+
+[project.urls]
+Homepage = "https://github.com/rithulbm/inkpress"
+Documentation = "https://github.com/rithulbm/inkpress#readme"
+Repository = "https://github.com/rithulbm/inkpress.git"
+Issues = "https://github.com/rithulbm/inkpress/issues"
+Changelog = "https://github.com/rithulbm/inkpress/releases"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/inkpress"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-ra -q --strict-markers --tb=short"
+markers = [
+    "unit: Unit tests (fast, no external I/O)",
+    "integration: Integration tests (Flask client, CLI execution)",
+    "visual: PDF visual snapshot and structural tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::UserWarning",
+]
+
+[tool.coverage.run]
+source = ["src/inkpress"]
+branch = true
+omit = ["tests/*"]
+
+[tool.coverage.report]
+precision = 2
+show_missing = true
+skip_covered = false
+fail_under = 80.0
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+exclude = [
+    ".git",
+    "__pycache__",
+    ".vscode",
+    "static",
+    "templates",
+    "build",
+    "dist",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = false
+warn_unused_configs = true
+ignore_missing_imports = true

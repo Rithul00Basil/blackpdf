@@ -1,0 +1,10 @@
+from: markdown
+to: pdf
+standalone: true
+pdf-engine: xelatex
+lang: hi
+mainfont: "Nirmala UI"
+sansfont: "Nirmala UI"
+monofont: "Nirmala UI"
+include-in-header:
+  - templates/pandoc-hindi-header.tex

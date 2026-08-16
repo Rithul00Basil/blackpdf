@@ -1,5 +1,5 @@
 /**
- * BlackPDF — Images → PDF Tool
+ * Inkpress — Images → PDF Tool
  * POST → get token JSON → navigate to GET /api/download/<token>
  */
 
@@ -93,6 +93,7 @@ generateBtn.addEventListener('click', () => {
   form.append('page_size', document.getElementById('page-size').value);
   form.append('orientation', document.getElementById('orientation').value);
   form.append('margin', document.getElementById('margin').value);
+  form.append('quality', document.getElementById('quality').value);
   form.append('filename', filenameIn ? filenameIn.value : '');
   files.forEach(item => form.append('images', item.file));
 

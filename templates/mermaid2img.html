@@ -1,70 +1,627 @@
 <!DOCTYPE html>
+<!--
+ Copyright (c) 2026 Rithul Basil and Inkpress Contributors
+ SPDX-License-Identifier: Apache-2.0
+-->
 <html lang="en">
 
 <head>
-             <meta charset="utf-8">
-             <meta name="viewport" content="width=device-width, initial-scale=1">
-             <title>BlackPDF - Mermaid -> Image</title>
-             <meta name="description" content="Render Mermaid diagrams and export them as PNG or SVG.">
-             <link rel="preconnect" href="https://fonts.googleapis.com">
-             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-             <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-                          rel="stylesheet">
-             <link rel="stylesheet" href="/static/app.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inkpress — Mermaid Studio</title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta name="description" content="Vector Mermaid diagram editor and animation workstation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css?v=2.3.7">
+  <link rel="stylesheet" href="/static/mermaid2img.css?v=2.3.7">
 </head>
 
-<body>
-             <header class="app-header">
-                          <a href="/" class="back-link">← HOME</a>
-                          <h1 class="logo-text">BLACK<span class="accent">PDF</span></h1>
-                          <span class="tool-label">MERMAID -> IMAGE</span>
-             </header>
+<body class="studio-body">
+  <!-- Top Navigation Bar -->
+  <header class="studio-header">
+    <div class="header-left">
+      <a href="/" class="icon-link" title="Home" aria-label="Home">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="logo-group">
+        <h1 class="logo-text">INK<span class="accent">PRESS</span></h1>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="open-templates-btn" title="Examples (Ctrl+E)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span>Examples</span>
+      </button>
+    </div>
 
-             <main class="app-main">
-                          <section class="panel editor-panel">
-                                       <div class="panel-header">
-                                                    <h2 class="panel-title">Mermaid Source</h2>
-                                       </div>
-                                       <textarea id="mermaid-input" spellcheck="false"
-                                                    placeholder="flowchart TD&#10;A[Start] --> B{Ready?}&#10;B -->|Yes| C[Ship]&#10;B -->|No| D[Revise]"></textarea>
-                          </section>
+    <!-- Layout Mode Switcher -->
+    <div class="header-center">
+      <div class="segmented-control" role="group" aria-label="Layout">
+        <button type="button" class="seg-btn active" id="layout-split-h" title="Split Screen" data-layout="split-h">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        </button>
+        <button type="button" class="seg-btn" id="layout-preview-only" title="Canvas Only" data-layout="preview-only">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        </button>
+        <button type="button" class="seg-btn" id="layout-editor-only" title="Code Only" data-layout="editor-only">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+      </div>
+    </div>
 
-                          <section class="panel preview-panel">
-                                       <div class="panel-header">
-                                                    <h2 class="panel-title">Preview</h2>
-                                                    <div class="panel-actions">
-                                                                 <select id="theme-select" class="option-select" title="Diagram theme">
-                                                                              <option value="dark" selected>Dark</option>
-                                                                              <option value="light">Light</option>
-                                                                 </select>
-                                                                 <select id="format-select" class="option-select" title="Export format">
-                                                                              <option value="png" selected>PNG</option>
-                                                                              <option value="svg">SVG</option>
-                                                                 </select>
-                                                                 <input type="text" id="filename-input"
-                                                                              class="filename-input"
-                                                                              placeholder="mermaid-diagram.png"
-                                                                              spellcheck="false">
-                                                                 <button class="btn btn-primary" id="download-btn"
-                                                                              disabled>EXPORT IMAGE</button>
-                                                    </div>
-                                       </div>
-                                       <div id="mermaid-preview" class="preview-body mermaid-preview">
-                                                    <div class="empty-state">
-                                                                 <div class="empty-icon">MERMAID</div>
-                                                                 <p>PASTE DIAGRAM SOURCE TO PREVIEW</p>
-                                                    </div>
-                                       </div>
-                          </section>
-             </main>
+    <!-- Actions -->
+    <div class="header-right">
+      <button type="button" class="btn btn-ghost btn-sm" data-open-manual title="Manual (?)">
+        <span>Guide</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="copy-png-btn" title="Copy PNG">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span>PNG</span>
+      </button>
+      <button type="button" class="btn btn-ghost btn-sm" id="copy-svg-btn" title="Copy SVG">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>SVG</span>
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="open-video-studio-btn" title="Video Director">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Animate</span>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="download-btn" disabled>
+        <span>Export</span>
+      </button>
+    </div>
+  </header>
 
-             <footer class="status-bar">
-                          <span id="status-text">SYS.READY</span>
-                          <span id="char-count">0 CHARS</span>
-             </footer>
+  <!-- Workspace -->
+  <main class="studio-workspace layout-split-h" id="studio-workspace">
+    <!-- Code Editor Pane -->
+    <section class="studio-pane editor-pane" id="editor-pane">
+      <div class="pane-header">
+        <div class="pane-header-left">
+          <span class="pane-tag">Code</span>
+          <span class="diagram-type-badge" id="diagram-type-indicator">flowchart</span>
+        </div>
+        <div class="pane-header-right">
+          <button type="button" class="btn-tool" id="prettify-btn" title="Format Code">Format</button>
+          <button type="button" class="btn-tool" id="clear-btn" title="Clear Code">Clear</button>
+        </div>
+      </div>
 
-             <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-             <script defer src="/static/mermaid2img.js"></script>
+      <div class="code-editor-wrapper" id="code-editor-wrapper">
+        <div class="editor-gutter" id="editor-gutter" aria-hidden="true"></div>
+        <div class="editor-stage">
+          <textarea id="mermaid-input" class="editor-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="flowchart TD&#10;  A[Start] --> B[Inkpress 8K]"></textarea>
+        </div>
+      </div>
+
+      <!-- Live Error / Diagnostic Banner -->
+      <div class="diagnostic-banner hidden" id="diagnostic-banner">
+        <div class="diagnostic-icon">⚠</div>
+        <div class="diagnostic-content">
+          <span class="diagnostic-line" id="diagnostic-line">Line 1</span>
+          <span class="diagnostic-msg" id="diagnostic-msg">Syntax Diagnostic</span>
+        </div>
+        <button type="button" class="btn-jump-error" id="jump-error-btn">Jump</button>
+      </div>
+    </section>
+
+    <!-- Pane Splitter Handle -->
+    <div class="pane-splitter" id="pane-splitter" title="Drag to resize">
+      <div class="splitter-grip"></div>
+    </div>
+
+    <!-- Preview & Canvas Pane -->
+    <section class="studio-pane preview-pane" id="preview-pane">
+      <!-- Toolbar Controls -->
+      <div class="pane-header canvas-header">
+        <div class="canvas-header-left">
+          <!-- Theme -->
+          <select id="theme-select" class="studio-select-sm" title="Theme">
+            <option value="oled_pitch_black" selected>OLED</option>
+            <option value="tokyo_night">Tokyo Night</option>
+            <option value="dracula">Dracula</option>
+            <option value="nord">Nord</option>
+            <option value="obsidian">Obsidian</option>
+            <option value="academic_light">Paper</option>
+          </select>
+
+          <select id="card-theme-select" class="studio-select-sm" title="Backdrop">
+            <option value="void" selected>Void</option>
+            <option value="slate">Slate</option>
+            <option value="sunset">Sunset</option>
+            <option value="aurora">Aurora</option>
+            <option value="paper">Paper</option>
+            <option value="transparent">Clear</option>
+          </select>
+
+          <!-- Padding -->
+          <div class="segmented-control" id="padding-controls" title="Padding">
+            <button type="button" class="segment-btn" data-padding="0">0</button>
+            <button type="button" class="segment-btn" data-padding="20">20</button>
+            <button type="button" class="segment-btn active" data-padding="40">40</button>
+            <button type="button" class="segment-btn" data-padding="80">80</button>
+          </div>
+        </div>
+
+        <div class="canvas-header-right">
+          <!-- Resolution Scale -->
+          <select id="quality-select" class="studio-select-sm" title="Scale">
+            <option value="16k">16K</option>
+            <option value="8k" selected>8K</option>
+            <option value="4k">4K</option>
+            <option value="2k">2x</option>
+            <option value="raw">1x</option>
+          </select>
+
+          <!-- Format -->
+          <select id="format-select" class="studio-select-sm" title="File Format">
+            <option value="png" selected>PNG</option>
+            <option value="svg">SVG</option>
+            <option value="webp">WebP</option>
+            <option value="pdf">PDF</option>
+            <option value="jpeg">JPG</option>
+          </select>
+
+          <input type="text" id="filename-input" class="studio-filename-input" placeholder="diagram.png" spellcheck="false">
+        </div>
+      </div>
+
+      <!-- Main Pan & Zoom Stage -->
+      <div class="canvas-viewport" id="canvas-viewport" tabindex="0">
+        <div class="canvas-grid-pattern" id="canvas-grid-pattern"></div>
+
+        <div class="canvas-stage" id="canvas-stage">
+          <div class="ray-card-canvas theme-void padding-40" id="ray-canvas">
+            <div class="ray-card-frame" id="ray-frame">
+              <div class="ray-window-header" id="ray-header">
+                <div class="ray-window-dots">
+                  <span class="dot dot-red"></span>
+                  <span class="dot dot-yellow"></span>
+                  <span class="dot dot-green"></span>
+                </div>
+                <span class="ray-window-title" id="ray-title">diagram</span>
+                <div class="ray-window-spacer"></div>
+              </div>
+
+              <div class="ray-card-content">
+                <div id="mermaid-render-host" class="mermaid-render-host"></div>
+              </div>
+
+              <div class="inkpress-watermark hidden" id="ray-watermark"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Render Overlay -->
+        <div class="render-overlay hidden" id="render-overlay">
+          <div class="studio-spinner"></div>
+          <span class="render-overlay-text">Rendering...</span>
+        </div>
+
+        <!-- Clean Empty State -->
+        <div class="empty-state hidden" id="empty-state">
+          <div class="empty-glyph">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          </div>
+          <p>Type Mermaid code to preview diagram</p>
+        </div>
+
+        <!-- Floating HUD Canvas Controls -->
+        <div class="canvas-hud-panel">
+          <button type="button" class="hud-btn" id="zoom-out-btn" title="Zoom Out (-)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" class="hud-btn zoom-display-btn" id="zoom-level-indicator" title="Reset Zoom">100%</button>
+          <button type="button" class="hud-btn" id="zoom-in-btn" title="Zoom In (+)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <div class="hud-divider"></div>
+          <button type="button" class="hud-btn" id="fit-screen-btn" title="Fit to Screen">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          </button>
+          <button type="button" class="hud-btn" id="center-diagram-btn" title="Center">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" class="hud-btn active" id="toggle-grid-btn" title="Toggle Grid">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </button>
+          <button type="button" class="hud-btn active" id="toggle-minimap-btn" title="Toggle Mini-Map">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Mini-Map Navigator -->
+        <div class="minimap-container" id="minimap-container">
+          <div class="minimap-header">
+            <span class="minimap-title">Navigator</span>
+            <button type="button" class="minimap-close" id="minimap-close-btn" title="Close">✕</button>
+          </div>
+          <div class="minimap-body" id="minimap-body">
+            <div id="minimap-content" class="minimap-content"></div>
+            <div class="minimap-viewport-indicator" id="minimap-viewport-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Status Bar -->
+  <footer class="studio-status-bar">
+    <div class="status-left">
+      <span class="status-indicator-dot ok" id="status-indicator"></span>
+      <span class="status-text" id="status-text">Ready</span>
+      <span class="status-divider">/</span>
+      <span class="render-latency" id="render-latency">0ms</span>
+    </div>
+    <div class="status-center">
+      <span id="diagram-dim">0 × 0 px</span>
+      <span class="status-divider">/</span>
+      <span id="node-count">0 nodes</span>
+    </div>
+    <div class="status-right">
+      <span id="cursor-pos">Ln 1, Col 1</span>
+      <span class="status-divider">/</span>
+      <span id="char-count">0 chars</span>
+      <span class="status-divider">/</span>
+      <span class="status-badge" id="zoom-status-badge">100%</span>
+    </div>
+  </footer>
+
+  <!-- Template Gallery Modal -->
+  <div id="template-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">Examples</h3>
+        <button type="button" class="modal-close-btn" id="close-templates-btn" title="Close">✕</button>
+      </div>
+
+      <div class="modal-toolbar">
+        <div class="examples-toolbar-row">
+          <div class="search-box">
+            <input type="text" id="template-search" placeholder="Search" spellcheck="false" autocomplete="off">
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="save-example-btn" title="Save the current diagram">Save current</button>
+        </div>
+        <div class="category-pills" id="category-filter-group">
+          <button type="button" class="pill active" data-cat="all">All</button>
+          <button type="button" class="pill" data-cat="Mine">Mine</button>
+          <button type="button" class="pill" data-cat="Architecture">Architecture</button>
+          <button type="button" class="pill" data-cat="Security">Security</button>
+          <button type="button" class="pill" data-cat="Database">Database</button>
+          <button type="button" class="pill" data-cat="DevOps">DevOps</button>
+          <button type="button" class="pill" data-cat="AI & ML">AI & ML</button>
+          <button type="button" class="pill" data-cat="Workflow">Workflow</button>
+          <button type="button" class="pill" data-cat="Mindmap">Mindmap</button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="template-grid" id="template-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Video Studio Modal -->
+  <div id="video-studio-modal" class="vs-modal-backdrop" aria-hidden="true">
+    <div class="vs-modal-container" role="dialog" aria-labelledby="vs-title" aria-modal="true">
+      <header class="vs-modal-header">
+        <div class="vs-header-left">
+          <h2 id="vs-title" class="vs-title">Studio</h2>
+          <span class="vs-spec-pill" id="vs-spec-pill">1920×1080 · 60 fps</span>
+        </div>
+
+        <div class="vs-header-actions">
+          <button type="button" class="vs-tool-btn" id="vs-reset-camera-btn" title="Reset (R)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Reset
+          </button>
+          <div class="vs-header-divider"></div>
+          <button type="button" class="vs-close-btn" id="vs-close-btn" aria-label="Close">✕</button>
+        </div>
+      </header>
+
+      <div class="vs-workbench">
+        <section class="vs-stage-column">
+          <div class="vs-player-viewport" id="vs-player-viewport">
+            <div class="vs-player-container aspect-16-9" id="vs-player-container">
+              <canvas id="vs-preview-canvas" width="1920" height="1080"></canvas>
+              <canvas id="vs-draw-overlay" class="vs-draw-overlay" width="1920" height="1080"></canvas>
+              <div class="vs-draw-hint hidden" id="vs-draw-hint">Draw a path</div>
+              <div class="vs-viewport-grid hidden" id="vs-grid-overlay"></div>
+              <div class="vs-safe-area-guide hidden" id="vs-safe-area-overlay"></div>
+              <div class="vs-camera-overlay-badge" id="vs-camera-overlay-badge">
+                <span id="vs-motion-badge-text">Ken Burns</span>
+              </div>
+            </div>
+          </div>
+
+          <footer class="vs-timeline-deck">
+            <div class="vs-timeline-top">
+              <div class="vs-time-badge" id="vs-hud-time">00:00.00 / 00:08.00</div>
+              <div class="vs-scrubber-track" id="vs-scrubber-track">
+                <div class="vs-scrubber-progress" id="vs-scrubber-progress"></div>
+                <input type="range" id="vs-scrubber" class="vs-scrubber-range" min="0" max="1000" value="0" step="1" title="Timeline Scrubber">
+              </div>
+              <div class="vs-frame-badge" id="vs-hud-frames">Frame 0 / 480 @ 60fps</div>
+            </div>
+
+            <div class="vs-timeline-bottom">
+              <div class="vs-transport-cluster">
+                <button type="button" class="vs-ctrl-btn" id="vs-replay-btn" title="Replay">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                </button>
+                <button type="button" class="vs-ctrl-btn" id="vs-step-back-btn" title="Step Back">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                </button>
+                <button type="button" class="vs-ctrl-btn vs-play-btn" id="vs-play-btn" title="Play / Pause">
+                  <span id="vs-play-icon">▶</span>
+                </button>
+                <button type="button" class="vs-ctrl-btn" id="vs-step-fwd-btn" title="Step Forward">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                </button>
+                <button type="button" class="vs-ctrl-btn vs-btn-toggle active" id="vs-loop-toggle" title="Loop">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                </button>
+              </div>
+
+              <div class="vs-timeline-tools">
+                <div class="vs-bg-swatches vs-bg-swatches-inline" id="vs-bg-swatches-inline" title="Canvas background">
+                  <button type="button" class="vs-bg-swatch active" data-bg="void" title="Void" aria-label="Void"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="slate" title="Slate" aria-label="Slate"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="sunset" title="Sunset" aria-label="Sunset"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="aurora" title="Aurora" aria-label="Aurora"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="paper" title="Paper" aria-label="Paper"></button>
+                  <label class="vs-bg-swatch vs-bg-custom" title="Custom color" aria-label="Custom color">
+                    <input type="color" id="vs-bg-color-inline" value="#050508">
+                  </label>
+                </div>
+                <button type="button" class="vs-tool-pill-btn" id="vs-guides-toggle" title="Toggle Guides">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+                  <span>Guides</span>
+                </button>
+              </div>
+            </div>
+          </footer>
+        </section>
+
+        <!-- Right Inspector Deck -->
+        <aside class="vs-inspector-deck">
+          <div class="vs-inspector-tabs" role="tablist">
+            <button type="button" class="vs-insp-tab active" data-tab="motion" role="tab" aria-selected="true" id="tab-motion">Motion</button>
+            <button type="button" class="vs-insp-tab" data-tab="timeline" role="tab" aria-selected="false" id="tab-timeline">Pacing</button>
+            <button type="button" class="vs-insp-tab" data-tab="export" role="tab" aria-selected="false" id="tab-export">Canvas</button>
+          </div>
+
+          <div class="vs-insp-body">
+            <!-- TAB 1: MOTION -->
+            <div class="vs-tab-panel active" id="vs-panel-motion" role="tabpanel" aria-labelledby="tab-motion">
+              <div class="vs-setting-block">
+                <div class="vs-setting-header">
+                  <label class="vs-field-label">Background</label>
+                </div>
+                <div class="vs-bg-swatches" id="vs-bg-swatches-motion">
+                  <button type="button" class="vs-bg-swatch active" data-bg="void" title="Void"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="slate" title="Slate"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="sunset" title="Sunset"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="aurora" title="Aurora"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="ember" title="Ember"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="forest" title="Forest"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="paper" title="Paper"></button>
+                </div>
+                <div class="vs-bg-custom-row">
+                  <label class="vs-bg-mix">A
+                    <input type="color" id="vs-bg-color-a" value="#0b1020">
+                  </label>
+                  <label class="vs-bg-mix">B
+                    <input type="color" id="vs-bg-color-b" value="#2b1055">
+                  </label>
+                  <div class="vs-pill-grid vs-pill-grid-2">
+                    <button type="button" class="vs-pill-btn" data-bg-style="solid">Solid</button>
+                    <button type="button" class="vs-pill-btn active" data-bg-style="gradient">Gradient</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="vs-setting-block">
+                <div class="vs-setting-header">
+                  <label class="vs-field-label" for="vs-zoom-slider">Zoom</label>
+                  <span class="vs-val-badge" id="vs-zoom-val">1.4x</span>
+                </div>
+                <input type="range" id="vs-zoom-slider" class="vs-slider-bar" min="1" max="2.2" value="1.4" step="0.05">
+                <div class="vs-pill-grid">
+                  <button type="button" class="vs-pill-btn" data-fx="vignette">Vignette</button>
+                  <button type="button" class="vs-pill-btn" data-fx="halo">Halo</button>
+                  <button type="button" class="vs-pill-btn" data-fx="grid">Grid</button>
+                </div>
+              </div>
+
+              <div class="vs-motion-grid">
+                <label class="vs-motion-card vs-motion-wide">
+                  <input type="radio" name="camera_direction" value="custom">
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 16c4-10 12 2 16-6"/><circle cx="4" cy="16" r="1.6"/><circle cx="20" cy="10" r="1.6"/></svg>
+                  <div class="vs-card-label">Custom path</div>
+                </label>
+
+                <label class="vs-motion-card active">
+                  <input type="radio" name="camera_direction" value="ken_burns" checked>
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h6M14 14h4"/></svg>
+                  <div class="vs-card-label">Ken Burns</div>
+                </label>
+
+                <label class="vs-motion-card">
+                  <input type="radio" name="camera_direction" value="node_walkthrough">
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="12" r="2.2"/><circle cx="8" cy="18" r="2.2"/><path d="M8 7.5 16 11M16.5 14 9.5 17"/></svg>
+                  <div class="vs-card-label">Node Flow</div>
+                </label>
+
+                <label class="vs-motion-card">
+                  <input type="radio" name="camera_direction" value="pan_lr">
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+                  <div class="vs-card-label">Left → Right</div>
+                </label>
+
+                <label class="vs-motion-card">
+                  <input type="radio" name="camera_direction" value="pan_rl">
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>
+                  <div class="vs-card-label">Right → Left</div>
+                </label>
+
+                <label class="vs-motion-card">
+                  <input type="radio" name="camera_direction" value="pan_tb">
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v16M6 14l6 6 6-6"/></svg>
+                  <div class="vs-card-label">Top → Bottom</div>
+                </label>
+
+                <label class="vs-motion-card">
+                  <input type="radio" name="camera_direction" value="pan_bt">
+                  <svg class="vs-card-glyph" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V4M6 10l6-6 6 6"/></svg>
+                  <div class="vs-card-label">Bottom → Top</div>
+                </label>
+
+              </div>
+
+              <div class="vs-custom-tools hidden" id="vs-custom-tools">
+                <button type="button" class="vs-pill-btn" id="vs-draw-path-btn">Draw</button>
+                <button type="button" class="vs-pill-btn" id="vs-clear-path-btn">Clear</button>
+              </div>
+            </div>
+
+            <!-- TAB 2: PACING -->
+            <div class="vs-tab-panel" id="vs-panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+              <div class="vs-setting-block">
+                <div class="vs-setting-header">
+                  <label class="vs-field-label" for="vs-duration-slider">Duration</label>
+                  <span class="vs-val-badge" id="vs-duration-val">8.0s</span>
+                </div>
+                <input type="range" id="vs-duration-slider" class="vs-slider-bar" min="3" max="60" value="8" step="0.5">
+              </div>
+
+              <div class="vs-setting-block">
+                <label class="vs-field-label">Speed</label>
+                <div class="vs-pill-grid">
+                  <button type="button" class="vs-pill-btn" data-speed="0.5">0.5x</button>
+                  <button type="button" class="vs-pill-btn active" data-speed="1.0">1.0x</button>
+                  <button type="button" class="vs-pill-btn" data-speed="1.5">1.5x</button>
+                  <button type="button" class="vs-pill-btn" data-speed="2.0">2.0x</button>
+                </div>
+              </div>
+
+              <div class="vs-setting-block">
+                <label class="vs-field-label">Ease</label>
+                <div class="vs-pill-grid">
+                  <button type="button" class="vs-pill-btn" data-ease="linear">Linear</button>
+                  <button type="button" class="vs-pill-btn" data-ease="cubic">Cubic</button>
+                  <button type="button" class="vs-pill-btn active" data-ease="quint">Quint</button>
+                </div>
+              </div>
+
+              <div class="vs-setting-block">
+                <label class="vs-field-label" for="vs-hold-end">Outro Hold</label>
+                <select id="vs-hold-end" class="vs-input-select">
+                  <option value="0.5">0.5s</option>
+                  <option value="1.5">1.5s</option>
+                  <option value="2.0" selected>2.0s</option>
+                  <option value="4.0">4.0s</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- TAB 3: CANVAS / OUTPUT -->
+            <div class="vs-tab-panel" id="vs-panel-export" role="tabpanel" aria-labelledby="tab-export">
+              <div class="vs-aspect-cards">
+                <label class="vs-aspect-card active">
+                  <input type="radio" name="video_aspect" value="16:9" data-width="1920" data-height="1080" checked>
+                  <div class="vs-aspect-thumb landscape"></div>
+                  <div class="vs-aspect-name">16:9 Landscape</div>
+                </label>
+
+                <label class="vs-aspect-card">
+                  <input type="radio" name="video_aspect" value="9:16" data-width="1080" data-height="1920">
+                  <div class="vs-aspect-thumb portrait"></div>
+                  <div class="vs-aspect-name">9:16 Mobile</div>
+                </label>
+
+                <label class="vs-aspect-card">
+                  <input type="radio" name="video_aspect" value="1:1" data-width="1080" data-height="1080">
+                  <div class="vs-aspect-thumb square"></div>
+                  <div class="vs-aspect-name">1:1 Square</div>
+                </label>
+              </div>
+
+              <div class="vs-setting-block">
+                <div class="vs-setting-header">
+                  <label class="vs-field-label">Background</label>
+                </div>
+                <div class="vs-bg-swatches" id="vs-bg-swatches">
+                  <button type="button" class="vs-bg-swatch active" data-bg="void" title="Void" aria-label="Void"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="slate" title="Slate" aria-label="Slate"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="sunset" title="Sunset" aria-label="Sunset"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="aurora" title="Aurora" aria-label="Aurora"></button>
+                  <button type="button" class="vs-bg-swatch" data-bg="paper" title="Paper" aria-label="Paper"></button>
+                  <label class="vs-bg-swatch vs-bg-custom" title="Custom" aria-label="Custom color">
+                    <input type="color" id="vs-bg-color" value="#050508">
+                  </label>
+                </div>
+              </div>
+
+              <div class="vs-row-split">
+                <div class="vs-field-group">
+                  <label class="vs-field-label" for="vs-resolution-quality">Scale</label>
+                  <select id="vs-resolution-quality" class="vs-input-select">
+                    <option value="1080p" selected>1080p</option>
+                    <option value="4k">4K</option>
+                    <option value="720p">720p</option>
+                  </select>
+                </div>
+                <div class="vs-field-group">
+                  <label class="vs-field-label" for="vs-export-format">Format</label>
+                  <select id="vs-export-format" class="vs-input-select">
+                    <option value="mp4" selected>MP4</option>
+                    <option value="webm">WebM</option>
+                    <option value="gif">GIF</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="vs-field-group">
+                <label class="vs-field-label" for="vs-filename-input">Filename</label>
+                <input type="text" id="vs-filename-input" class="vs-text-field" placeholder="diagram.mp4" spellcheck="false">
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Action Footer -->
+          <footer class="vs-inspector-footer">
+            <div class="vs-render-progress-card" id="vs-progress-card" style="display: none;">
+              <div class="vs-progress-header">
+                <span id="vs-progress-status-text">Rendering...</span>
+                <span id="vs-progress-percentage">0%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-fill" id="vs-progress-bar-fill"></div>
+              </div>
+            </div>
+
+            <button type="button" class="btn btn-primary vs-render-cta" id="vs-start-render-btn">
+              <span id="vs-render-cta-label">Render Video</span>
+            </button>
+          </footer>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="studio-toast hidden" id="studio-toast">
+    <div class="toast-icon">✓</div>
+    <div class="toast-message" id="toast-message">Copied to Clipboard</div>
+  </div>
+
+  <!-- Scripts -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.2/dist/purify.min.js"></script>
+  <script defer src="/static/mermaid2img.js?v=2.3.7"></script>
+  <script defer src="/static/manual.js?v=2.3.7"></script>
 </body>
-
 </html>

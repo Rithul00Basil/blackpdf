@@ -1,82 +1,79 @@
 <!DOCTYPE html>
+<!--
+ Copyright (c) 2026 Rithul Basil and Inkpress Contributors
+ SPDX-License-Identifier: Apache-2.0
+-->
 <html lang="en">
 
 <head>
-             <meta charset="utf-8">
-             <meta name="viewport" content="width=device-width, initial-scale=1">
-             <title>BlackPDF — Markdown → PDF</title>
-             <meta name="description" content="Convert Markdown to a beautifully styled dark or light PDF.">
-             <link rel="preconnect" href="https://fonts.googleapis.com">
-             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-             <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-                          rel="stylesheet">
-             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-             <link rel="stylesheet" href="/static/app.css">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Inkpress — Markdown → PDF</title>
+	<meta name="description" content="Convert Markdown to a beautifully styled dark or light PDF.">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+	<link rel="stylesheet" href="/static/app.css?v=2.2.1">
 </head>
 
 <body>
-             <!-- Header -->
-             <header class="app-header">
-                          <a href="/" class="back-link">← HOME</a>
-                          <h1 class="logo-text">BLACK<span class="accent">PDF</span></h1>
-                          <span class="tool-label">MARKDOWN → PDF</span>
-             </header>
+	<!-- Header -->
+	<header class="app-header">
+		<a href="/" class="back-link">Home</a>
+		<h1 class="logo-text">INK<span class="accent">PRESS</span></h1>
+		<span class="tool-label">Markdown → PDF</span>
+	</header>
 
-             <!-- Main -->
-             <main class="app-main">
-                          <!-- Editor Panel -->
-                          <section class="panel editor-panel">
-                                       <div class="panel-header">
-                                                    <h2 class="panel-title">Input</h2>
-                                                    <div class="panel-actions">
-                                                                 <label class="btn" id="upload-btn" tabindex="0">
-                                                                              ↑ UPLOAD .MD
-                                                                              <input type="file" id="file-input"
-                                                                                           accept=".md,.markdown,.txt"
-                                                                                           hidden>
-                                                                 </label>
-                                                    </div>
-                                       </div>
-                                       <textarea id="md-input" spellcheck="false"
-                                                    placeholder="# Type markdown here..."></textarea>
-                          </section>
+	<!-- Main -->
+	<main class="app-main">
+		<!-- Editor Panel -->
+		<section class="panel editor-panel">
+			<div class="panel-header">
+				<h2 class="panel-title">Input</h2>
+				<div class="panel-actions">
+					<label class="btn" id="upload-btn" tabindex="0">
+						Upload
+						<input type="file" id="file-input" accept=".md,.markdown,.txt" hidden>
+					</label>
+				</div>
+			</div>
+			<textarea id="md-input" spellcheck="false" placeholder="# Type markdown here..."></textarea>
+		</section>
 
-                          <!-- Preview Panel -->
-                          <section class="panel preview-panel">
-                                       <div class="panel-header">
-                                                    <h2 class="panel-title">Preview</h2>
-                                                    <div class="panel-actions">
-                                                                 <button class="btn btn-theme" id="theme-toggle" title="Switch PDF theme" aria-pressed="false">
-                                                                              <span class="theme-icon">☾</span> <span class="theme-label">DARK</span>
-                                                                 </button>
-                                                                 <input type="hidden" id="theme-input" value="black">
-                                                                 <input type="text" id="filename-input"
-                                                                              class="filename-input"
-                                                                              placeholder="blackpdf-export.pdf"
-                                                                              spellcheck="false">
-                                                                 <button class="btn btn-primary" id="download-btn"
-                                                                              disabled>↓ EXPORT PDF</button>
-                                                    </div>
-                                       </div>
-                                       <div id="preview-content" class="preview-body">
-                                                    <div class="empty-state">
-                                                                 <div class="empty-icon">[NO INPUT]</div>
-                                                                 <p>AWAITING MARKDOWN DATA</p>
-                                                    </div>
-                                       </div>
-                          </section>
-             </main>
+		<!-- Preview Panel -->
+		<section class="panel preview-panel">
+			<div class="panel-header">
+				<h2 class="panel-title">Preview</h2>
+				<div class="panel-actions">
+					<button class="btn btn-theme" id="theme-toggle" title="Switch PDF theme" aria-pressed="false">
+						<span class="theme-icon">☾</span> <span class="theme-label">Dark</span>
+					</button>
+					<input type="hidden" id="theme-input" value="black">
+					<input type="text" id="filename-input" class="filename-input" placeholder="inkpress-export.pdf" spellcheck="false">
+					<button class="btn btn-primary" id="download-btn" disabled>Export</button>
+				</div>
+			</div>
+			<div id="preview-content" class="preview-body">
+				<div class="empty-state">
+					<div class="empty-icon">[NO INPUT]</div>
+					<p>Type markdown to preview</p>
+				</div>
+			</div>
+		</section>
+	</main>
 
-             <!-- Status bar -->
-             <footer class="status-bar">
-                          <span id="status-text">SYS.READY</span>
-                          <span id="char-count">0 CHARS</span>
-             </footer>
+	<!-- Status bar -->
+	<footer class="status-bar">
+		<span id="status-text">Ready</span>
+		<span id="char-count">0 chars</span>
+	</footer>
 
-             <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-             <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
-             <script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-             <script defer src="/static/app.js"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+	<script defer src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+	<script defer src="/static/app.js?v=2.2.1"></script>
 </body>
 
 </html>

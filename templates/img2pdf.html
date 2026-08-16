@@ -1,95 +1,99 @@
 <!DOCTYPE html>
+<!--
+ Copyright (c) 2026 Rithul Basil and Inkpress Contributors
+ SPDX-License-Identifier: Apache-2.0
+-->
 <html lang="en">
 
 <head>
-             <meta charset="utf-8">
-             <meta name="viewport" content="width=device-width, initial-scale=1">
-             <title>BlackPDF — Images → PDF</title>
-             <link rel="preconnect" href="https://fonts.googleapis.com">
-             <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-             <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
-                          rel="stylesheet">
-             <link rel="stylesheet" href="/static/app.css">
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Inkpress — Images → PDF</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+		rel="stylesheet">
+	<link rel="stylesheet" href="/static/app.css?v=2.2.1">
 </head>
 
 <body>
-             <header class="app-header">
-                          <a href="/" class="back-link">← HOME</a>
-                          <h1 class="logo-text">BLACK<span class="accent">PDF</span></h1>
-                          <span class="tool-label">IMAGES → PDF</span>
-             </header>
+	<header class="app-header">
+		<a href="/" class="back-link">Home</a>
+		<h1 class="logo-text">INK<span class="accent">PRESS</span></h1>
+		<span class="tool-label">Images → PDF</span>
+	</header>
 
-             <main class="tool-page">
-                          <div class="tool-content">
-                                       <!-- Upload Area -->
-                                       <div class="drop-zone" id="drop-zone">
-                                                    <div class="drop-inner">
-                                                                 <div class="drop-icon">IMG</div>
-                                                                 <p class="drop-text">Drag & drop images here, or click
-                                                                              to browse</p>
-                                                                 <p class="drop-sub">PNG, JPG, WebP, GIF, BMP supported
-                                                                 </p>
-                                                                 <input type="file" id="img-input" accept="image/*"
-                                                                              multiple hidden>
-                                                    </div>
-                                       </div>
+	<main class="tool-page">
+		<div class="tool-content">
+			<!-- Upload Area -->
+			<div class="drop-zone" id="drop-zone">
+				<div class="drop-inner">
+					<div class="drop-icon">IMG</div>
+					<p class="drop-text">Drag & drop images here, or click to browse</p>
+					<p class="drop-sub">PNG, JPG, WebP, GIF, BMP supported</p>
+					<input type="file" id="img-input" accept="image/*" multiple hidden>
+				</div>
+			</div>
 
-                                       <!-- Options Bar -->
-                                       <div class="options-bar">
-                                                    <div class="option-group">
-                                                                 <label class="option-label">PAGE SIZE</label>
-                                                                 <select id="page-size" class="option-select">
-                                                                              <option value="A4">A4</option>
-                                                                              <option value="Letter">Letter</option>
-                                                                              <option value="A3">A3</option>
-                                                                 </select>
-                                                    </div>
-                                                    <div class="option-group">
-                                                                 <label class="option-label">ORIENTATION</label>
-                                                                 <select id="orientation" class="option-select">
-                                                                              <option value="portrait">Portrait</option>
-                                                                              <option value="landscape">Landscape
-                                                                              </option>
-                                                                 </select>
-                                                    </div>
-                                                    <div class="option-group">
-                                                                 <label class="option-label">MARGIN</label>
-                                                                 <select id="margin" class="option-select">
-                                                                              <option value="0">None</option>
-                                                                              <option value="10" selected>10mm</option>
-                                                                              <option value="20">20mm</option>
-                                                                 </select>
-                                                    </div>
-                                                    <div class="option-group option-group-wide">
-                                                                 <label class="option-label">FILENAME</label>
-                                                                 <input type="text" id="filename-input"
-                                                                              class="filename-input"
-                                                                              placeholder="blackpdf-combined.pdf"
-                                                                              spellcheck="false">
-                                                    </div>
-                                                    <button class="btn btn-primary btn-lg" id="generate-btn"
-                                                                 disabled>GENERATE PDF</button>
-                                       </div>
+			<!-- Options Bar -->
+			<div class="options-bar">
+				<div class="option-group">
+					<label class="option-label">PAGE SIZE</label>
+					<select id="page-size" class="option-select">
+						<option value="A4">A4</option>
+						<option value="Letter">Letter</option>
+						<option value="A3">A3</option>
+					</select>
+				</div>
+				<div class="option-group">
+					<label class="option-label">ORIENTATION</label>
+					<select id="orientation" class="option-select">
+						<option value="portrait">Portrait</option>
+						<option value="landscape">Landscape</option>
+					</select>
+				</div>
+				<div class="option-group">
+					<label class="option-label">MARGIN</label>
+					<select id="margin" class="option-select">
+						<option value="0">None</option>
+						<option value="10" selected>10mm</option>
+						<option value="20">20mm</option>
+					</select>
+				</div>
+				<div class="option-group">
+					<label class="option-label">QUALITY</label>
+					<select id="quality" class="option-select">
+						<option value="60">Small (60%)</option>
+						<option value="80" selected>Balanced (80%)</option>
+						<option value="95">High (95%)</option>
+					</select>
+				</div>
+				<div class="option-group option-group-wide">
+					<label class="option-label">FILENAME</label>
+					<input type="text" id="filename-input" class="filename-input" placeholder="inkpress-combined.pdf" spellcheck="false">
+				</div>
+				<button class="btn btn-primary btn-lg" id="generate-btn" disabled>Generate</button>
+			</div>
 
-                                       <!-- Progress -->
-                                       <div class="progress-wrap" id="progress-wrap" hidden>
-                                                    <div class="progress-bar">
-                                                                 <div class="progress-fill" id="progress-fill"></div>
-                                                    </div>
-                                                    <span class="progress-text" id="progress-text">Processing...</span>
-                                       </div>
+			<!-- Progress -->
+			<div class="progress-wrap" id="progress-wrap" hidden>
+				<div class="progress-bar">
+					<div class="progress-fill" id="progress-fill"></div>
+				</div>
+				<span class="progress-text" id="progress-text">Processing...</span>
+			</div>
 
-                                       <!-- Image List (Sortable) -->
-                                       <div class="image-list" id="image-list"></div>
-                          </div>
-             </main>
+			<!-- Image List (Sortable) -->
+			<div class="image-list" id="image-list"></div>
+		</div>
+	</main>
 
-             <footer class="status-bar">
-                          <span id="status-text">SYS.READY</span>
-                          <span id="img-count">0 IMAGES</span>
-             </footer>
+	<footer class="status-bar">
+		<span id="status-text">Ready</span>
+		<span id="img-count">0 images</span>
+	</footer>
 
-             <script src="/static/img2pdf.js"></script>
+	<script src="/static/img2pdf.js?v=2.2.1"></script>
 </body>
 
 </html>

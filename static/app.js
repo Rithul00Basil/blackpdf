@@ -1,7 +1,8 @@
 /**
- * BlackPDF — Markdown→PDF Tool
- * Download via hidden form POST → server 303 redirects to GET download
- * Chrome always respects filename from a GET Content-Disposition.
+ * Copyright (c) 2026 Rithul Basil and Inkpress Contributors
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Inkpress — Markdown→PDF Tool Live Preview & Client Controller.
  */
 
 const mdInput = document.getElementById('md-input');
@@ -18,7 +19,7 @@ const themeLabel = themeToggle ? themeToggle.querySelector('.theme-label') : nul
 
 let currentTheme = 'black'; // 'black' | 'white'
 let debounceTimer = null;
-let currentMermaidTheme = null;
+let activeAbortController = null;
 
 // ── Theme Toggle ────────────────────────────────────────────────────────────
 function applyTheme(theme) {
@@ -31,7 +32,7 @@ function applyTheme(theme) {
   }
 
   if (themeIcon) themeIcon.textContent = theme === 'white' ? '\u2600' : '\u263e';
-  if (themeLabel) themeLabel.textContent = theme === 'white' ? 'LIGHT' : 'DARK';
+  if (themeLabel) themeLabel.textContent = theme === 'white' ? 'Light' : 'Dark';
   if (themeToggle) {
     themeToggle.setAttribute('aria-pressed', theme === 'white' ? 'true' : 'false');
     themeToggle.classList.toggle('btn-theme--light', theme === 'white');
@@ -41,24 +42,27 @@ function applyTheme(theme) {
 if (themeToggle) {
   themeToggle.addEventListener('click', () => {
     applyTheme(currentTheme === 'black' ? 'white' : 'black');
-    if (mdInput.value.trim().length > 0) {
+    if (mdInput && mdInput.value.trim().length > 0) {
       updatePreview();
     }
   });
 }
-// ────────────────────────────────────────────────────────────────────────────
 
 function renderKaTeX() {
-  if (typeof renderMathInElement === 'function') {
-    renderMathInElement(preview, {
-      delimiters: [
-        { left: '$$', right: '$$', display: true },
-        { left: '$', right: '$', display: false },
-        { left: '\\(', right: '\\)', display: false },
-        { left: '\\[', right: '\\]', display: true },
-      ],
-      throwOnError: false,
-    });
+  if (typeof renderMathInElement === 'function' && preview) {
+    try {
+      renderMathInElement(preview, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true },
+        ],
+        throwOnError: false,
+      });
+    } catch (err) {
+      console.warn('KaTeX render warning:', err);
+    }
   }
 }
 
@@ -70,7 +74,7 @@ async function downloadMermaidFromPreview(source, index) {
   const cleanBase = (nameInput.trim() || baseName).replace(/\.(png|svg)$/i, '');
   const finalName = `${cleanBase}.png`;
 
-  statusText.textContent = 'Rendering Mermaid image (8K)...';
+  if (statusText) statusText.textContent = 'Rendering Mermaid image (8K)...';
 
   const form = new FormData();
   form.append('diagram', source);
@@ -90,37 +94,40 @@ async function downloadMermaidFromPreview(source, index) {
     }
 
     window.location.href = `/api/download/${data.token}`;
-    statusText.textContent = 'Diagram download started';
+    if (statusText) statusText.textContent = 'Diagram download started';
   } catch (err) {
-    statusText.textContent = err?.message || 'Diagram export failed';
+    if (statusText) statusText.textContent = err?.message || 'Diagram export failed';
   }
 }
 
 async function renderMermaid() {
-  if (typeof mermaid === 'undefined') return;
+  if (typeof mermaid === 'undefined' || !preview) return;
 
-  const mermaidKeyword = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|xychart(?:-beta)?|requirementDiagram|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)\b/i;
-  const mermaidHeaderLine = /^\s*mermaid(?:\s+[^\n]*)?\s*\n/i;
-  const normalizeMermaidSource = source =>
-    (source || '').replace(/\r\n/g, '\n').replace(mermaidHeaderLine, '').trim();
+  const mermaidTheme = currentTheme === 'white' ? 'default' : 'dark';
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    suppressErrorRendering: true,
+    theme: mermaidTheme,
+  });
+
+  const MERMAID_KEYWORDS = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|mindmap|timeline|gitGraph|quadrantChart|xychart(?:-beta)?|requirementDiagram|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment)\b/i;
   const sourceBlocks = [];
   const seenNodes = new Set();
 
-  Array.from(preview.querySelectorAll('pre code.language-mermaid')).forEach(code => {
-    const pre = code.closest('pre');
-    const node = pre || code;
-    if (seenNodes.has(node)) return;
-    seenNodes.add(node);
-    const source = normalizeMermaidSource(code.textContent || '');
-    if (!source) return;
-    sourceBlocks.push({ source, node });
+  preview.querySelectorAll('pre code.language-mermaid').forEach((code) => {
+    const pre = code.closest('pre') || code;
+    if (seenNodes.has(pre)) return;
+    seenNodes.add(pre);
+    const source = (code.textContent || '').trim();
+    if (source) sourceBlocks.push({ source, node: pre });
   });
 
-  Array.from(preview.querySelectorAll('.codehilite')).forEach(wrapper => {
+  preview.querySelectorAll('.codehilite').forEach((wrapper) => {
     const code = wrapper.querySelector('pre code');
     if (!code) return;
-    const source = normalizeMermaidSource(code.textContent || '');
-    if (!mermaidKeyword.test(source.trimStart())) return;
+    const source = (code.textContent || '').trim();
+    if (!MERMAID_KEYWORDS.test(source)) return;
     if (seenNodes.has(wrapper)) return;
     seenNodes.add(wrapper);
     sourceBlocks.push({ source, node: wrapper });
@@ -128,18 +135,7 @@ async function renderMermaid() {
 
   if (!sourceBlocks.length) return;
 
-  const desiredTheme = currentTheme === 'white' ? 'default' : 'dark';
-  if (currentMermaidTheme !== desiredTheme) {
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'loose',
-      theme: desiredTheme,
-    });
-    currentMermaidTheme = desiredTheme;
-  }
-
   const nodes = sourceBlocks.map((item, index) => {
-    const source = item.source || '';
     const wrapper = document.createElement('div');
     wrapper.className = 'mermaid-preview-card';
 
@@ -151,14 +147,14 @@ async function renderMermaid() {
     actionBtn.className = 'mermaid-download-btn';
     actionBtn.textContent = 'Download Image';
     actionBtn.addEventListener('click', () => {
-      downloadMermaidFromPreview(source, index + 1);
+      downloadMermaidFromPreview(item.source, index + 1);
     });
     actions.appendChild(actionBtn);
 
     const host = document.createElement('div');
     host.className = 'mermaid';
     host.setAttribute('data-mermaid-block', String(index));
-    host.textContent = source;
+    host.textContent = item.source;
 
     wrapper.appendChild(actions);
     wrapper.appendChild(host);
@@ -170,14 +166,20 @@ async function renderMermaid() {
   try {
     await mermaid.run({ nodes });
   } catch {
-    await mermaid.run({ querySelector: '.mermaid' });
+    try {
+      await mermaid.run({ querySelector: '.mermaid' });
+    } catch (e) {
+      console.warn('Mermaid fallback error:', e);
+    }
   }
 }
 
 async function updatePreview() {
+  if (!mdInput || !preview) return;
+
   const text = mdInput.value;
-  charCount.textContent = `${text.length.toLocaleString()} chars`;
-  downloadBtn.disabled = text.trim().length === 0;
+  if (charCount) charCount.textContent = `${text.length.toLocaleString()} chars`;
+  if (downloadBtn) downloadBtn.disabled = text.trim().length === 0;
 
   if (text.trim().length === 0) {
     preview.innerHTML = `
@@ -188,98 +190,159 @@ async function updatePreview() {
     return;
   }
 
+  // Cancel any in-flight preview request
+  if (activeAbortController) {
+    activeAbortController.abort();
+  }
+  activeAbortController = new AbortController();
+
   try {
+    if (statusText) statusText.textContent = 'Rendering...';
     const r = await fetch('/preview', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ markdown: text, theme: currentTheme }),
+      signal: activeAbortController.signal,
     });
     const d = await r.json();
     preview.innerHTML = d.html;
     renderKaTeX();
     await renderMermaid();
-    statusText.textContent = 'Ready';
-  } catch {
-    statusText.textContent = 'Render error';
+    if (statusText) statusText.textContent = 'Ready';
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      if (statusText) statusText.textContent = 'Render error';
+    }
   }
 }
 
-mdInput.addEventListener('input', () => {
-  clearTimeout(debounceTimer);
-  debounceTimer = setTimeout(updatePreview, 300);
-});
+if (mdInput) {
+  mdInput.addEventListener('input', () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(updatePreview, 250);
+  });
 
-fileInput.addEventListener('change', e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = ev => {
-    mdInput.value = ev.target.result;
-    updatePreview();
-    statusText.textContent = `Loaded: ${f.name}`;
-    // Pre-fill filename from uploaded file
-    if (filenameIn && !filenameIn.value) {
-      filenameIn.value = f.name.replace(/\.(md|markdown|txt)$/i, '') + '.pdf';
+  // Tab key indentation
+  mdInput.addEventListener('keydown', e => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const s = mdInput.selectionStart, end = mdInput.selectionEnd;
+      mdInput.value = mdInput.value.substring(0, s) + '  ' + mdInput.value.substring(end);
+      mdInput.selectionStart = mdInput.selectionEnd = s + 2;
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (downloadBtn && !downloadBtn.disabled) {
+        downloadBtn.click();
+      }
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+      e.preventDefault();
+      if (downloadBtn && !downloadBtn.disabled) {
+        downloadBtn.click();
+      }
+    } else if ((e.ctrlKey || e.metaKey) && e.key === 'o') {
+      e.preventDefault();
+      if (fileInput) fileInput.click();
     }
-  };
-  r.readAsText(f);
-});
+  });
 
-/**
- * PDF download via hidden <form> POST.
- * Server generates PDF → stores with token → 303 redirects to GET /api/download/<token>.
- * Chrome respects GET Content-Disposition → correct filename.
- */
-downloadBtn.addEventListener('click', () => {
-  const text = mdInput.value.trim();
-  if (!text) return;
+  // Drag and Drop files onto editor
+  ['dragover', 'dragenter'].forEach(evt => {
+    mdInput.addEventListener(evt, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      mdInput.classList.add('dragover');
+    });
+  });
 
-  statusText.textContent = 'Generating PDF...';
-  downloadBtn.disabled = true;
-  const orig = downloadBtn.textContent;
-  downloadBtn.innerHTML = '<span class="spinner"></span>';
+  ['dragleave', 'drop'].forEach(evt => {
+    mdInput.addEventListener(evt, e => {
+      e.preventDefault();
+      e.stopPropagation();
+      mdInput.classList.remove('dragover');
+    });
+  });
 
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = '/download';
-  form.style.display = 'none';
+  mdInput.addEventListener('drop', e => {
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      const f = files[0];
+      const r = new FileReader();
+      r.onload = ev => {
+        mdInput.value = ev.target.result;
+        updatePreview();
+        if (statusText) statusText.textContent = `Loaded: ${f.name}`;
+        if (filenameIn && !filenameIn.value) {
+          filenameIn.value = f.name.replace(/\.(md|markdown|txt)$/i, '') + '.pdf';
+        }
+      };
+      r.readAsText(f);
+    }
+  });
+}
 
-  const mdField = document.createElement('input');
-  mdField.type = 'hidden';
-  mdField.name = 'markdown';
-  mdField.value = text;
-  form.appendChild(mdField);
+if (fileInput) {
+  fileInput.addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      mdInput.value = ev.target.result;
+      updatePreview();
+      if (statusText) statusText.textContent = `Loaded: ${f.name}`;
+      if (filenameIn && !filenameIn.value) {
+        filenameIn.value = f.name.replace(/\.(md|markdown|txt)$/i, '') + '.pdf';
+      }
+    };
+    r.readAsText(f);
+  });
+}
 
-  // Pass custom filename
-  const fnField = document.createElement('input');
-  fnField.type = 'hidden';
-  fnField.name = 'filename';
-  fnField.value = filenameIn ? filenameIn.value : '';
-  form.appendChild(fnField);
+if (downloadBtn) {
+  downloadBtn.addEventListener('click', () => {
+    const text = mdInput.value.trim();
+    if (!text) return;
 
-  // Pass current theme
-  const themeField = document.createElement('input');
-  themeField.type = 'hidden';
-  themeField.name = 'theme';
-  themeField.value = currentTheme;
-  form.appendChild(themeField);
+    if (statusText) statusText.textContent = 'Generating PDF...';
+    downloadBtn.disabled = true;
+    const orig = downloadBtn.textContent;
+    downloadBtn.innerHTML = '<span class="spinner"></span>';
 
-  document.body.appendChild(form);
-  form.submit();
-  document.body.removeChild(form);
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/download';
+    form.style.display = 'none';
 
-  setTimeout(() => {
-    downloadBtn.textContent = orig;
-    downloadBtn.disabled = false;
-    statusText.textContent = 'PDF exported';
-  }, 3000);
-});
+    const mdField = document.createElement('input');
+    mdField.type = 'hidden';
+    mdField.name = 'markdown';
+    mdField.value = text;
+    form.appendChild(mdField);
 
-mdInput.addEventListener('keydown', e => {
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    const s = mdInput.selectionStart, end = mdInput.selectionEnd;
-    mdInput.value = mdInput.value.substring(0, s) + '  ' + mdInput.value.substring(end);
-    mdInput.selectionStart = mdInput.selectionEnd = s + 2;
-  }
-});
+    const fnField = document.createElement('input');
+    fnField.type = 'hidden';
+    fnField.name = 'filename';
+    fnField.value = filenameIn ? filenameIn.value : '';
+    form.appendChild(fnField);
+
+    const themeField = document.createElement('input');
+    themeField.type = 'hidden';
+    themeField.name = 'theme';
+    themeField.value = currentTheme;
+    form.appendChild(themeField);
+
+    document.body.appendChild(form);
+    form.submit();
+    document.body.removeChild(form);
+
+    setTimeout(() => {
+      downloadBtn.textContent = orig;
+      downloadBtn.disabled = false;
+      if (statusText) statusText.textContent = 'PDF export requested';
+    }, 2500);
+  });
+}
+
+// Initial trigger if content already populated
+if (mdInput && mdInput.value.trim().length > 0) {
+  updatePreview();
+}

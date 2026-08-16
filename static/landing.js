@@ -1,12 +1,12 @@
 /**
- * BlackPDF — Premium Landing Page WebGL Background
+ * Inkpress — Premium Landing Page WebGL Background
  * Interactive infinite isometric tech grid that reacts to mouse movement
  */
 (function () {
              const canvas = document.getElementById('webgl-bg');
              if (!canvas || typeof THREE === 'undefined') return;
 
-             // We want a sleek, ultra-clean aesthetic matching BlackPDF
+             // We want a sleek, ultra-clean aesthetic matching Inkpress
              const scene = new THREE.Scene();
              scene.fog = new THREE.FogExp2(0x050505, 0.0035);
 
@@ -29,7 +29,7 @@
              scene.add(gridGroup);
 
              // Core Colors
-             const colorAccent = new THREE.Color(0xff3300); // BlackPDF orange
+             const colorAccent = new THREE.Color(0xff3300); // Inkpress orange
              const colorGrid = new THREE.Color(0x222222);   // Dark grey lines
              const colorNode = new THREE.Color(0x888888);   // Lighter grey nodes
 
